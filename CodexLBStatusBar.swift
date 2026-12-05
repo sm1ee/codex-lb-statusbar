@@ -1277,6 +1277,32 @@ private final class QuotaMiniView: NSView {
     }
 }
 
+private final class PlanPillView: NSView {
+    init(text: String) {
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        wantsLayer = true
+        layer?.cornerRadius = 4
+        layer?.backgroundColor = NSColor.labelColor.withAlphaComponent(0.16).resolvedCG
+
+        let label = makeLabel(text, size: 10, weight: .semibold, color: VisualStyle.textPrimary)
+        label.setContentCompressionResistancePriority(.required, for: .horizontal)
+        label.setContentHuggingPriority(.required, for: .horizontal)
+        addSubview(label)
+        NSLayoutConstraint.activate([
+            heightAnchor.constraint(equalToConstant: 15),
+            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 5),
+            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -5),
+            label.centerYAnchor.constraint(equalTo: centerYAnchor),
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        nil
+    }
+}
+
 private final class AccountCardView: NSView {
     private let accountId: String
     private let contextMenuProvider: (String) -> NSMenu?
@@ -1368,12 +1394,27 @@ private final class AccountCardView: NSView {
 
         let title = makeLabel(accountTitle(account), size: 13, weight: .semibold, color: VisualStyle.textPrimary)
         title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        let subtitle = makeLabel(accountSubtitle(account), size: 11, weight: .regular, color: VisualStyle.textMuted)
+        let subtitle = makeLabel(accountDetailSubtitle(account), size: 11, weight: .regular, color: VisualStyle.textMuted)
         subtitle.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        let identity = NSStackView(views: [title, subtitle])
+        let planText = account.planType.trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(of: "_", with: " ")
+            .capitalized
+        let subtitleRow: NSView
+        if !planText.isEmpty {
+            let planPill = PlanPillView(text: planText)
+            let row = NSStackView(views: [planPill, subtitle])
+            row.orientation = .horizontal
+            row.alignment = .centerY
+            row.spacing = 6
+            row.translatesAutoresizingMaskIntoConstraints = false
+            subtitleRow = row
+        } else {
+            subtitleRow = subtitle
+        }
+        let identity = NSStackView(views: [title, subtitleRow])
         identity.orientation = .vertical
         identity.alignment = .leading
-        identity.spacing = 1
+        identity.spacing = 2
         identity.translatesAutoresizingMaskIntoConstraints = false
 
         let terminalStatus = accountNeedsReauthentication(account.status)
@@ -2091,12 +2132,11 @@ private func accountTitle(_ account: AccountSummary) -> String {
     return account.displayName
 }
 
-private func accountSubtitle(_ account: AccountSummary) -> String {
+private func accountDetailSubtitle(_ account: AccountSummary) -> String {
     if accountTitle(account).localizedCaseInsensitiveCompare(account.email) != .orderedSame {
-        return "\(account.planType.capitalized) | \(account.email)"
+        return account.email
     }
-    let accountId = account.accountId.count > 12 ? String(account.accountId.prefix(12)) + "..." : account.accountId
-    return "\(account.planType.capitalized) | \(accountId)"
+    return account.accountId.count > 12 ? String(account.accountId.prefix(12)) + "..." : account.accountId
 }
 
 private func accountSortKey(_ account: AccountSummary) -> AccountSortKey {

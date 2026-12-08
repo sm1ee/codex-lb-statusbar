@@ -1,3 +1,10 @@
+> [!IMPORTANT]
+> **Codex LB Status Bar has moved to [PoolBar](https://github.com/sm1ee/PoolBar).**
+> PoolBar does everything this app did and also shows Direct OAuth accounts, local CLIs, EasyCLIProxyAPI (CLIProxyAPI), and codex-lb in one menu bar app. Its `Import Existing` button brings over your saved servers from this app.
+> This repository is archived and no longer receives updates.
+>
+> Install: `brew install --cask sm1ee/tap/poolbar` · Website: <https://smlee.io/PoolBar/>
+
 <p align="center">
   <img src="assets/icon.png" width="128" height="128" alt="Codex LB Status Bar icon">
 </p>
